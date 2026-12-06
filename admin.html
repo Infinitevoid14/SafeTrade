@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>SafeTrade admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#eef2f4;--surface:#fff;--ink:#14213d;--muted:#55627a;--line:#cfd8df;--red:#c8202f;--red-bg:#fbe6e8;--green:#17724f;--green-bg:#e2f3ec;--amber:#8a5a00;--amber-bg:#fdf0d5;--accent:#14213d;--onaccent:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1722;--surface:#18222f;--ink:#e8edf3;--muted:#9aa8bb;--line:#2b3a4c;--red:#ff6b78;--red-bg:#3a1a20;--green:#5fd3a2;--green-bg:#14302a;--amber:#f0b94d;--amber-bg:#352a10;--accent:#e8edf3;--onaccent:#0f1722}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px 40px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:12px;flex-wrap:wrap}
+h1{font-size:1.4rem;margin:0}
+button{font:600 .92rem system-ui,sans-serif;padding:9px 14px;border:0;border-radius:8px;background:var(--accent);color:var(--onaccent);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.bad{background:var(--red);color:#fff}
+button.good{background:var(--green);color:#fff}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.meta{font-size:.85rem;color:var(--muted);word-break:break-word}
+.tag{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--red-bg);color:var(--red);margin-right:6px}
+.tag.amber{background:var(--amber-bg);color:var(--amber)}
+.inner{margin-top:10px;padding:10px 12px;border-left:4px solid var(--line);background:var(--bg);border-radius:6px}
+form{display:grid;gap:12px;max-width:380px;margin:40px auto;background:var(--surface);padding:22px;border-radius:14px;border:1px solid var(--line)}
+label{display:grid;gap:5px;font-weight:600}
+input{font:inherit;padding:11px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.msg{min-height:1.3em;font-weight:600;color:var(--red)}
+a{color:inherit}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>SafeTrade admin</h1><button id="out" class="ghost" hidden>Sign out</button></header>
+
+<form id="login" hidden>
+<label>Email<input id="em" type="email" required autocomplete="username"></label>
+<label>Password<input id="pw" type="password" required autocomplete="current-password"></label>
+<button type="submit">Sign in</button>
+<div class="msg" id="lmsg" role="status"></div>
+</form>
+
+<div id="app" hidden>
+<div class="tabs" id="tabs" role="group" aria-label="Queues"></div>
+<div class="msg" id="amsg" role="status"></div>
+<div id="list"></div>
+</div>
+<div class="msg" id="boot"></div>
+</div>
+
+<script>
+(function(){
+var CONFIG={url:"YOUR_SUPABASE_URL",anonKey:"YOUR_SUPABASE_ANON_KEY"};
+var $=function(i){return document.getElementById(i)};
+var sb=null;
+try{if(CONFIG.url.indexOf("YOUR_")!==0)sb=window.supabase.createClient(CONFIG.url,CONFIG.anonKey)}catch(e){}
+if(!sb){$("boot").textContent="Add your Supabase URL and key at the top of admin.html (see README).";return}
+var TABS=[["pending","Pending reports"],["disputes","Open disputes"],["approved","Approved"],["rejected","Rejected"]];
+var tab="pending",counts={};
+function el(t,p,kids){var e=document.createElement(t);for(var k in (p||{})){if(k==="class")e.className=p[k];else if(k==="text")e.textContent=p[k];else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),p[k]);else e.setAttribute(k,p[k])}(kids||[]).forEach(function(c){if(c)e.appendChild(c)});return e}
+function fmt(t){try{return new Date(t).toLocaleString()}catch(e){return t}}
+function err(m){$("amsg").textContent=m||""}
+function show(which){$("login").hidden=which!=="login";$("app").hidden=which!=="app";$("out").hidden=which!=="app";$("boot").textContent=""}
+
+async function boot(){
+var s=await sb.auth.getSession();
+if(!s.data.session){show("login");return}
+var r=await sb.rpc("is_admin");
+if(r.data!==true){await sb.auth.signOut();show("login");$("lmsg").textContent="This account is not an admin.";return}
+show("app");load()}
+
+$("login").addEventListener("submit",async function(e){
+e.preventDefault();$("lmsg").textContent="Signing in\u2026";
+var r=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+if(r.error){$("lmsg").textContent="Sign-in failed. Check your email and password.";return}
+$("pw").value="";$("lmsg").textContent="";boot()});
+$("out").addEventListener("click",async function(){await sb.auth.signOut();show("login")});
+
+async function count(q){var r=await q;return r.count||0}
+async function load(){
+err("");
+counts.pending=await count(sb.from("reports").select("id",{count:"exact",head:true}).eq("status","pending"));
+counts.approved=await count(sb.from("reports").select("id",{count:"exact",head:true}).eq("status","approved"));
+counts.rejected=await count(sb.from("reports").select("id",{count:"exact",head:true}).eq("status","rejected"));
+counts.disputes=await count(sb.from("disputes").select("id",{count:"exact",head:true}).eq("status","open"));
+var t=$("tabs");t.textContent="";
+TABS.forEach(function(x){t.appendChild(el("button",{type:"button","aria-pressed":String(tab===x[0]),text:x[1]+" ("+(counts[x[0]]||0)+")",onclick:function(){tab=x[0];load()}}))});
+var L=$("list");L.textContent="";
+var res;
+if(tab==="disputes")res=await sb.from("disputes").select("*, reports(*)").eq("status","open").order("created_at",{ascending:true}).limit(100);
+else res=await sb.from("reports").select("*").eq("status",tab).order("created_at",{ascending:tab==="pending"}).limit(100);
+if(res.error){err("Could not load. "+res.error.message);return}
+if(!res.data.length){L.appendChild(el("p",{class:"meta",text:"Nothing here."}));return}
+res.data.forEach(function(r){L.appendChild(tab==="disputes"?disputeCard(r):reportCard(r,true))})}
+
+async function patch(table,id,p){
+var r=await sb.from(table).update(p).eq("id",id);
+if(r.error){err("Update failed. "+r.error.message);return false}
+return true}
+function act(label,cls,fn){return el("button",{type:"button",class:cls||"ghost",text:label,onclick:async function(e){e.target.disabled=true;await fn();load()}})}
+
+function reportCard(r,actions){
+var head=[el("span",{class:"tag",text:r.scam_kind})];
+if(r.disputed)head.push(el("span",{class:"tag amber",text:"Disputed"}));
+head.push(el("strong",{text:r.subject_value}));
+var c=el("div",{class:"card"},[
+el("div",{},head),
+el("div",{text:r.description}),
+el("div",{class:"meta",text:[r.subject_type,r.country,r.amount?"Lost "+r.amount:"",fmt(r.created_at),"key: "+r.subject_key].filter(Boolean).join(" \u00b7 ")})]);
+if(actions){
+var row=el("div",{class:"row"});
+if(r.status!=="approved")row.appendChild(act("Approve","good",function(){return patch("reports",r.id,{status:"approved"})}));
+if(r.status!=="rejected")row.appendChild(act("Reject","bad",function(){return patch("reports",r.id,{status:"rejected"})}));
+if(r.status!=="pending")row.appendChild(act("Back to pending","ghost",function(){return patch("reports",r.id,{status:"pending"})}));
+row.appendChild(act(r.disputed?"Clear disputed label":"Mark disputed","ghost",function(){return patch("reports",r.id,{disputed:!r.disputed})}));
+c.appendChild(row)}
+return c}
+
+function disputeCard(d){
+var rep=d.reports;
+var c=el("div",{class:"card"},[
+el("div",{},[el("span",{class:"tag amber",text:"Dispute"}),el("strong",{text:d.reason})]),
+el("div",{text:d.details}),
+el("div",{class:"meta",text:fmt(d.created_at)+(d.contact?" \u00b7 ":" \u00b7 no email given")})]);
+if(d.contact){var m=c.lastChild;m.appendChild(el("a",{href:"mailto:"+encodeURIComponent(d.contact).replace(/%40/g,"@"),text:d.contact}))}
+if(rep){var inner=el("div",{class:"inner"});inner.appendChild(el("div",{class:"meta",text:"Disputed report (currently "+rep.status+")"}));inner.appendChild(reportCard(rep,false));c.appendChild(inner)}
+var row=el("div",{class:"row"});
+function resolve(){return patch("disputes",d.id,{status:"resolved"})}
+if(rep){
+row.appendChild(act("Keep report","good",async function(){if(await patch("reports",rep.id,{disputed:false}))await resolve()}));
+row.appendChild(act("Reject report","bad",async function(){if(await patch("reports",rep.id,{status:"rejected",disputed:false}))await resolve()}));
+row.appendChild(act("Mark report disputed","ghost",function(){return patch("reports",rep.id,{disputed:true})}))}
+row.appendChild(act("Resolve only","ghost",resolve));
+c.appendChild(row);return c}
+
+boot()
+})();
+</script>
+</body>
+</html>

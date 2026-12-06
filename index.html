@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SafeTrade – Check before you pay</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f4;--surface:#fff;--ink:#14213d;--muted:#55627a;--line:#cfd8df;--red:#c8202f;--red-bg:#fbe6e8;--green:#17724f;--green-bg:#e2f3ec;--amber:#8a5a00;--amber-bg:#fdf0d5;--accent:#14213d;--onaccent:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1722;--surface:#18222f;--ink:#e8edf3;--muted:#9aa8bb;--line:#2b3a4c;--red:#ff6b78;--red-bg:#3a1a20;--green:#5fd3a2;--green-bg:#14302a;--amber:#f0b94d;--amber-bg:#352a10;--accent:#e8edf3;--onaccent:#0f1722}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1722;--surface:#18222f;--ink:#e8edf3;--muted:#9aa8bb;--line:#2b3a4c;--red:#ff6b78;--red-bg:#3a1a20;--green:#5fd3a2;--green-bg:#14302a;--amber:#f0b94d;--amber-bg:#352a10;--accent:#e8edf3;--onaccent:#0f1722}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.55 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header{padding:20px 0;display:flex;justify-content:space-between;align-items:center}
+.logo{font:800 1.3rem "Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-weight:500}
+nav a:hover,nav a:focus-visible{color:var(--ink);text-decoration:underline}
+.hero{padding:36px 0 28px}
+.hero h1{font-size:clamp(2.3rem,8vw,4rem);font-weight:800;letter-spacing:-.035em;max-width:14ch}
+.hero p{color:var(--muted);max-width:52ch;margin:14px 0 24px;font-size:1.08rem}
+.search{display:flex;gap:10px;flex-wrap:wrap}
+.search input{flex:1 1 260px;font:inherit;font-size:1.1rem;padding:16px 18px;border:2px solid var(--ink);border-radius:10px;background:var(--surface);color:var(--ink)}
+button,.btn{font:600 1rem "Instrument Sans",sans-serif;padding:16px 24px;border:0;border-radius:10px;background:var(--accent);color:var(--onaccent);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.hint{font-size:.9rem;color:var(--muted);margin-top:10px}
+#verdict{margin:26px 0 0}
+.stamp{border-radius:14px;padding:22px;border-left:10px solid}
+.stamp h2{font-size:1.7rem;margin-bottom:6px}
+.stamp.red{background:var(--red-bg);border-color:var(--red)}.stamp.red h2{color:var(--red)}
+.stamp.green{background:var(--green-bg);border-color:var(--green)}.stamp.green h2{color:var(--green)}
+.stamp.amber{background:var(--amber-bg);border-color:var(--amber)}.stamp.amber h2{color:var(--amber)}
+.stamp ul{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.stamp li{background:var(--surface);border-radius:10px;padding:12px 14px}
+.meta{font-size:.88rem;color:var(--muted)}
+section{padding:34px 0;border-top:1px solid var(--line)}
+section h2{font-size:1.7rem;margin-bottom:6px}
+.sub{color:var(--muted);margin:0 0 20px}
+form{display:grid;gap:14px;background:var(--surface);padding:22px;border-radius:14px;border:1px solid var(--line)}
+label{font-weight:600;display:grid;gap:6px}
+select,textarea,form input{font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.msg{font-weight:600;min-height:1.4em}
+.feed{display:grid;gap:12px;padding:0;list-style:none;margin:0}
+.feed li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tag{display:inline-block;font-size:.82rem;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--red-bg);color:var(--red);margin-right:8px}
+.tips{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.tips div{border-top:3px solid var(--ink);padding-top:10px}
+.tips h3{font-size:1.1rem;margin-bottom:4px}
+.tips p{margin:0;color:var(--muted);font-size:.95rem}
+footer{padding:28px 0 40px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:no-preference){.stamp{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.97);opacity:0}}}
+button.small{padding:8px 14px;font-size:.88rem;margin-top:10px}
+dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:22px;width:min(480px,calc(100% - 32px))}
+dialog::backdrop{background:rgba(10,16,28,.6)}
+dialog form{border:0;padding:0;background:transparent}
+dialog h2{font-size:1.4rem;margin-bottom:4px}
+.tag.disp{background:var(--amber-bg);color:var(--amber)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+nav{display:flex;align-items:center}
+#lang{width:auto;margin-left:16px;padding:6px 8px;font-size:.9rem}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="i18n.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><span class="logo">SafeTrade</span><nav><a href="#report" data-i18n="nav.report">Report</a><a href="#tips" data-i18n="nav.tips">Spot a scam</a><select id="lang" data-i18n-al="lang.aria" aria-label="Language"><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="pt">Português</option></select></nav></header>
+
+<div class="hero">
+<h1 data-i18n="hero.h1">Check before you pay.</h1>
+<p data-i18n="hero.p">Search a phone number, bank account, website or business name to see if other people have reported it as a scam.</p>
+<div class="search" role="search">
+<input id="q" type="search" placeholder="Phone (with country code), account, website or name" data-i18n-ph="q.ph" aria-label="Search for a phone number, account, website or business" data-i18n-al="q.aria" autocomplete="off">
+<button id="go" type="button" data-i18n="btn.check">Check now</button>
+</div>
+<p class="hint" data-i18n="hero.hint">Not finding anything is not proof it’s safe. Always confirm payment details another way.</p>
+<div id="verdict" aria-live="polite"></div>
+</div>
+
+<section id="recent">
+<h2 data-i18n="recent.h">Latest reports</h2>
+<p class="sub" data-i18n="recent.sub">Reports are reviewed by moderators before they appear.</p>
+<ul class="feed" id="feed"></ul>
+</section>
+
+<section id="report">
+<h2 data-i18n="report.h">Report a scam</h2>
+<p class="sub" data-i18n="report.sub">Your report helps the next person avoid it. Don’t include your own personal details.</p>
+<form id="rf">
+<div class="row">
+<label><span data-i18n="f.what">What are you reporting?</span>
+<select id="rtype"><option value="Phone number" data-i18n="ty.phone">Phone number</option><option value="Bank or mobile money account" data-i18n="ty.bank">Bank or mobile money account</option><option value="Website or social page" data-i18n="ty.web">Website or social page</option><option value="Business or seller name" data-i18n="ty.biz">Business or seller name</option></select></label>
+<label><span data-i18n="f.value">The number, account, link or name</span>
+<input id="rval" required maxlength="120" placeholder="e.g. +1 555 010 0199" data-i18n-ph="f.value.ph"></label>
+</div>
+<label><span data-i18n="f.kind">Type of scam</span>
+<select id="rkind"><option value="Fake seller" data-i18n="k.fake">Fake seller</option><option value="Investment or crypto" data-i18n="k.invest">Investment or crypto</option><option value="Fake job offer" data-i18n="k.job">Fake job offer</option><option value="Advance-fee or “prize”" data-i18n="k.advance">Advance-fee or “prize”</option><option value="Impersonation" data-i18n="k.imp">Impersonation</option><option value="Other" data-i18n="k.other">Other</option></select></label>
+<label><span data-i18n="f.desc">What happened?</span>
+<textarea id="rdesc" required minlength="10" maxlength="600" placeholder="Describe what they said and what they asked you to do." data-i18n-ph="f.desc.ph"></textarea></label>
+<div class="row"><label><span data-i18n="f.country">Country where it happened</span>
+<input id="rctry" maxlength="60" placeholder="e.g. Kenya" data-i18n-ph="f.country.ph"></label>
+<label><span data-i18n="f.amount">Amount lost, if any (optional)</span>
+<input id="ramt" maxlength="30" placeholder="e.g. USD 250" data-i18n-ph="f.amount.ph"></label></div>
+<p class="hint" style="margin:0" data-i18n-html="f.consent">By submitting, you agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy policy</a>. Don’t include private details of anyone.</p>
+<div id="tsr"></div>
+<input id="rhp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<button type="submit" data-i18n="f.submit">Submit report</button>
+<div class="msg" id="rmsg" role="status"></div>
+</form>
+</section>
+
+<section id="tips">
+<h2 data-i18n="tips.h">How to spot a scam</h2>
+<p class="sub" style="margin-bottom:20px" data-i18n="tips.sub">Four signs show up again and again.</p>
+<div class="tips">
+<div><h3 data-i18n="tip1.h">Pressure to act now</h3><p data-i18n="tip1.p">“Only 2 left” or “pay in 10 minutes” is meant to stop you from checking.</p></div>
+<div><h3 data-i18n="tip2.h">Payment outside the platform</h3><p data-i18n="tip2.p">Asking for a transfer to a personal account instead of the site’s checkout is a red flag.</p></div>
+<div><h3 data-i18n="tip3.h">Too-good returns</h3><p data-i18n="tip3.p">Guaranteed profit, doubled money or a prize you never entered for.</p></div>
+<div><h3 data-i18n="tip4.h">Pay first to get paid</h3><p data-i18n="tip4.p">Real jobs and loans don’t ask for a fee before you start or receive money.</p></div>
+</div>
+</section>
+
+<footer data-i18n-html="foot"><a href="terms.html">Terms</a> and <a href="privacy.html">Privacy</a>. SafeTrade shows community reports that moderators have reviewed, not verified findings. A report is one person’s account. If you’ve lost money, also tell your bank and local police.</footer>
+</div>
+
+<dialog id="dd" aria-labelledby="ddt">
+<form id="df" method="dialog">
+<h2 id="ddt" data-i18n="d.h">Dispute this report</h2>
+<p class="sub" style="margin:0" data-i18n="d.sub">Tell us why this report is wrong or unfair. A moderator will review it and may update or remove the report.</p>
+<label><span data-i18n="d.reason">Reason</span>
+<select id="dreason"><option value="This is about me or my business and it’s wrong" data-i18n="r.me">This is about me or my business and it’s wrong</option><option value="The details are inaccurate" data-i18n="r.inacc">The details are inaccurate</option><option value="It’s a duplicate or spam" data-i18n="r.dup">It’s a duplicate or spam</option><option value="It contains private information" data-i18n="r.priv">It contains private information</option><option value="Other" data-i18n="r.other">Other</option></select></label>
+<label><span data-i18n="d.det">What should we know?</span>
+<textarea id="ddet" required minlength="10" maxlength="600" placeholder="Explain what is wrong. Add proof if you have it, such as a receipt or a link." data-i18n-ph="d.det.ph"></textarea></label>
+<label><span data-i18n="d.mail">Your email (optional, so we can reply)</span>
+<input id="dmail" type="email" maxlength="120" autocomplete="email"></label>
+<input id="dhp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<div id="tsd"></div>
+<div class="btns"><button type="submit" data-i18n="d.send">Send dispute</button><button type="button" class="ghost" id="dcancel" data-i18n="d.cancel">Cancel</button></div>
+<div class="msg" id="dmsg" role="status"></div>
+</form>
+</dialog>
+<script>
+(function(){
+var I=window.ST_I18N,t=I.t;
+var CONFIG={url:"YOUR_SUPABASE_URL",anonKey:"YOUR_SUPABASE_ANON_KEY",turnstileSiteKey:"YOUR_TURNSTILE_SITE_KEY"};
+var rTok="",dTok="",wid={};
+var noKey=CONFIG.turnstileSiteKey.indexOf("YOUR_")===0;
+var sb=null;
+try{if(window.supabase&&CONFIG.url.indexOf("YOUR_")!==0){sb=window.supabase.createClient(CONFIG.url,CONFIG.anonKey)}}catch(e){}
+var VK={"Phone number":"ty.phone","Bank or mobile money account":"ty.bank","Website or social page":"ty.web","Business or seller name":"ty.biz","Fake seller":"k.fake","Investment or crypto":"k.invest","Fake job offer":"k.job","Advance-fee or \u201cprize\u201d":"k.advance","Impersonation":"k.imp","Other":"k.other"};
+function tv(v){return VK[v]?t(VK[v]):v}
+function mount(sel,cb){if(noKey||!window.turnstile)return null;return window.turnstile.render(sel,{sitekey:CONFIG.turnstileSiteKey,callback:cb,"expired-callback":function(){cb("")},"error-callback":function(){cb("")}})}
+function resetT(k){if(k==="report"){rTok="";if(wid.r!=null&&window.turnstile)window.turnstile.reset(wid.r)}else{dTok="";if(wid.d!=null&&window.turnstile)window.turnstile.reset(wid.d)}}
+function send(kind,data,tok){return sb.functions.invoke("submit",{body:{kind:kind,token:tok,data:data}}).then(function(res){resetT(kind);return res},function(e){resetT(kind);return {error:e}})}
+function needCheck(){return noKey?"Add your Turnstile site key (see README).":t("m.check")}
+function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
+function isPhone(s){return /^[\d\s\-().+]{7,}$/.test(s)&&String(s).replace(/\D/g,"").length>=7}
+function keyOf(v){
+v=String(v).trim().toLowerCase();
+if(isPhone(v))return "p:"+v.replace(/\D/g,"").slice(-8);
+if(/^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/|$|\?|:)/.test(v)||/^@/.test(v)===false&&/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/.test(v)){
+return "d:"+v.replace(/^https?:\/\//,"").replace(/^www\./,"").split(/[\/?#:]/)[0]}
+return "n:"+v.replace(/[^a-z0-9]/g,"")}
+function ago(ts){var d=Math.max(1,Math.round((Date.now()-new Date(ts).getTime())/86400000));return d<=1?t("ago.today"):t("ago.days",{n:d})}
+function item(r){return '<li><span class="tag">'+esc(tv(r.scam_kind))+'</span>'+(r.disputed?'<span class="tag disp">'+esc(t("i.disputed"))+'</span>':'')+'<strong>'+esc(r.subject_value)+'</strong><div>'+esc(r.description)+'</div><div class="meta">'+esc(tv(r.subject_type))+(r.country?" \u00b7 "+esc(r.country):"")+(r.amount?" \u00b7 "+esc(t("i.lost",{a:r.amount})):"")+" \u00b7 "+esc(ago(r.created_at))+'</div><button type="button" class="ghost small" data-dispute="'+esc(r.id)+'">'+esc(t("i.dispute"))+'</button></li>'}
+function stamp(c,h,p){return '<div class="stamp '+c+'"><h2>'+esc(h)+'</h2>'+(p?'<p style="margin:0">'+p+'</p>':'')+'</div>'}
+var out=document.getElementById("verdict");
+function setup(){out.innerHTML=stamp("amber","Not connected yet","Add your Supabase URL and key in index.html (see README).")}
+function feed(){
+var el=document.getElementById("feed");
+if(!sb){el.innerHTML="";return}
+sb.from("reports").select("*").eq("status","approved").order("created_at",{ascending:false}).limit(6).then(function(r){
+if(r.error||!r.data||!r.data.length){el.innerHTML='<li>'+esc(t("feed.none"))+'</li>';return}
+el.innerHTML=r.data.map(item).join("")})}
+function check(){
+var q=document.getElementById("q").value.trim();
+if(!q){out.innerHTML=stamp("amber",t("v.enter.h"),esc(t("v.enter.p")));return}
+if(!sb){setup();return}
+var k=keyOf(q);
+out.innerHTML=stamp("amber",t("v.checking"));
+sb.from("reports").select("*").eq("status","approved").eq("subject_key",k).order("created_at",{ascending:false}).limit(20).then(function(r){
+if(r.error){out.innerHTML=stamp("amber",t("v.fail.h"),esc(t("v.fail.p")));return}
+var hits=r.data||[];
+if(!hits.length){out.innerHTML=stamp("green",t("v.none.h"),t("v.none.p",{q:esc(q)}));return}
+var many=hits.length>=2;
+out.innerHTML='<div class="stamp '+(many?"red":"amber")+'"><h2>'+esc(many?t("v.many.h",{n:hits.length}):t("v.one.h"))+'</h2><p style="margin:0">'+esc(many?t("v.many.p"):t("v.one.p"))+'</p><ul>'+hits.slice(0,5).map(item).join("")+'</ul></div>'})}
+document.getElementById("go").addEventListener("click",check);
+document.getElementById("q").addEventListener("keydown",function(e){if(e.key==="Enter")check()});
+var msg=document.getElementById("rmsg");
+document.getElementById("rf").addEventListener("submit",function(e){
+e.preventDefault();var f=this;
+if(document.getElementById("rhp").value){msg.textContent=t("m.sent");f.reset();return}
+if(!sb){msg.textContent="Not connected yet. See README.";return}
+try{var last=+localStorage.getItem("st_last")||0;if(Date.now()-last<30000){msg.textContent=t("m.wait");return}}catch(x){}
+if(!rTok){msg.textContent=needCheck();return}
+var v=document.getElementById("rval").value.trim();
+var row={subject_type:document.getElementById("rtype").value,subject_value:v,scam_kind:document.getElementById("rkind").value,description:document.getElementById("rdesc").value.trim(),country:document.getElementById("rctry").value.trim()||null,amount:document.getElementById("ramt").value.trim()||null};
+msg.textContent=t("m.sending");
+send("report",row,rTok).then(function(r){
+if(r.error){msg.textContent=t("m.fail");return}
+try{localStorage.setItem("st_last",String(Date.now()))}catch(x){}
+f.reset();msg.textContent=t("m.sent")})});
+var dd=document.getElementById("dd"),dmsg=document.getElementById("dmsg"),dId=null;
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-dispute]");if(!b)return;dId=b.getAttribute("data-dispute");dmsg.textContent="";if(dd.showModal)dd.showModal();else dd.setAttribute("open","");if(wid.d==null)wid.d=mount("#tsd",function(x){dTok=x})});
+document.getElementById("dcancel").addEventListener("click",function(){dd.close()});
+document.getElementById("df").addEventListener("submit",function(e){
+e.preventDefault();var f=this;
+if(document.getElementById("dhp").value){dmsg.textContent=t("dm.sent");return}
+if(!sb||!dId){dmsg.textContent="Not connected yet.";return}
+if(!dTok){dmsg.textContent=needCheck();return}
+var row={report_id:dId,reason:document.getElementById("dreason").value,details:document.getElementById("ddet").value.trim(),contact:document.getElementById("dmail").value.trim()||null};
+dmsg.textContent=t("m.sending");
+send("dispute",row,dTok).then(function(r){
+if(r.error){dmsg.textContent=t("dm.fail");return}
+f.reset();dmsg.textContent=t("dm.ok");setTimeout(function(){if(dd.open)dd.close()},1800)})});
+I.onChange(function(){out.innerHTML="";msg.textContent="";dmsg.textContent="";feed()});
+(function w(n){if(window.turnstile){wid.r=mount("#tsr",function(x){rTok=x})}else if(n<50){setTimeout(function(){w(n+1)},200)}})(0);
+feed();if(!sb)setup();
+})();
+</script>
+</body>
+</html>
