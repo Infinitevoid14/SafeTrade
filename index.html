@@ -66,12 +66,35 @@ dialog h2{font-size:1.4rem;margin-bottom:4px}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 nav{display:flex;align-items:center}
 #lang{width:auto;margin-left:16px;padding:6px 8px;font-size:.9rem}
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#14213d;color:#fff;padding:env(safe-area-inset-top,0px) 20px env(safe-area-inset-bottom,0px);transition:opacity .5s ease,visibility .5s ease;cursor:pointer;animation:spOut .5s ease 2s forwards}
+#splash.done{opacity:0;visibility:hidden;pointer-events:none}
+.st-seen #splash{display:none}
+.sp-logo{width:96px;height:96px}
+.sp-shield{fill:none;stroke:#fff;stroke-width:5;stroke-linejoin:round;stroke-dasharray:300;stroke-dashoffset:300;animation:spDraw .9s ease .1s forwards}
+.sp-check{fill:none;stroke:#5fd3a2;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:70;stroke-dashoffset:70;animation:spDraw .5s ease .8s forwards}
+.sp-name{font:800 2.4rem "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.03em;opacity:0;animation:spUp .5s ease .5s forwards}
+.sp-tag{margin:0;color:#c7d0de;opacity:0;animation:spUp .5s ease .8s forwards}
+.sp-bar{width:140px;height:3px;background:rgba(255,255,255,.18);border-radius:3px;overflow:hidden;margin-top:10px}
+.sp-bar i{display:block;height:100%;width:100%;background:#5fd3a2;transform:translateX(-100%);animation:spBar 1.7s ease .1s forwards}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spBar{to{transform:none}}
+@keyframes spOut{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media (prefers-reduced-motion:reduce){.sp-shield,.sp-check{animation:none;stroke-dashoffset:0}.sp-name,.sp-tag{animation:none;opacity:1}.sp-bar i{animation:none;transform:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script src="i18n.js"></script>
+<script>try{if(sessionStorage.getItem("st_splash"))document.documentElement.className+=" st-seen"}catch(e){}</script>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+<svg class="sp-logo" viewBox="0 0 100 100" focusable="false"><path class="sp-shield" d="M50 8 L84 20 V48 C84 70 68 86 50 94 C32 86 16 70 16 48 V20 Z"/><path class="sp-check" d="M31 52 L45 66 L71 36"/></svg>
+<div class="sp-name">SafeTrade</div>
+<p class="sp-tag" data-i18n="hero.h1">Check before you pay.</p>
+<div class="sp-bar"><i></i></div>
+</div>
+  
 <div class="wrap">
 <header><span class="logo">SafeTrade</span><nav><a href="#report" data-i18n="nav.report">Report</a><a href="#tips" data-i18n="nav.tips">Spot a scam</a><select id="lang" data-i18n-al="lang.aria" aria-label="Language"><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="pt">Português</option></select></nav></header>
 
@@ -224,6 +247,9 @@ if(r.error){dmsg.textContent=t("dm.fail");return}
 f.reset();dmsg.textContent=t("dm.ok");setTimeout(function(){if(dd.open)dd.close()},1800)})});
 I.onChange(function(){out.innerHTML="";msg.textContent="";dmsg.textContent="";feed()});
 (function w(n){if(window.turnstile){wid.r=mount("#tsr",function(x){rTok=x})}else if(n<50){setTimeout(function(){w(n+1)},200)}})(0);
+var sp=document.getElementById("splash");
+function endSplash(){if(!sp)return;try{sessionStorage.setItem("st_splash","1")}catch(x){}sp.classList.add("done");setTimeout(function(){if(sp&&sp.parentNode)sp.parentNode.removeChild(sp);sp=null},600)}
+if(sp){sp.addEventListener("click",endSplash);document.addEventListener("keydown",function(e){if(sp&&(e.key==="Escape"||e.key==="Enter"||e.key===" "))endSplash()});setTimeout(endSplash,1900)}
 feed();if(!sb)setup();
 })();
 </script>
