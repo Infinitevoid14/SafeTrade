@@ -6,6 +6,7 @@
 <title>SafeTrade – Check before you pay</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="accounts.css">
 <style>
 :root{--bg:#eef2f4;--surface:#fff;--ink:#14213d;--muted:#55627a;--line:#cfd8df;--red:#c8202f;--red-bg:#fbe6e8;--green:#17724f;--green-bg:#e2f3ec;--amber:#8a5a00;--amber-bg:#fdf0d5;--accent:#14213d;--onaccent:#fff;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -179,6 +180,7 @@ var rTok="",dTok="",wid={};
 var noKey=CONFIG.turnstileSiteKey.indexOf("YOUR_")===0;
 var sb=null;
 try{if(window.supabase&&CONFIG.url.indexOf("YOUR_")!==0){sb=window.supabase.createClient(CONFIG.url,CONFIG.anonKey)}}catch(e){}
+window.ST_SB=sb;window.ST_TSKEY=noKey?"":CONFIG.turnstileSiteKey;
 var VK={"Phone number":"ty.phone","Bank or mobile money account":"ty.bank","Website or social page":"ty.web","Business or seller name":"ty.biz","Fake seller":"k.fake","Investment or crypto":"k.invest","Fake job offer":"k.job","Advance-fee or \u201cprize\u201d":"k.advance","Impersonation":"k.imp","Other":"k.other"};
 function tv(v){return VK[v]?t(VK[v]):v}
 function mount(sel,cb){if(noKey||!window.turnstile)return null;return window.turnstile.render(sel,{sitekey:CONFIG.turnstileSiteKey,callback:cb,"expired-callback":function(){cb("")},"error-callback":function(){cb("")}})}
@@ -253,5 +255,6 @@ if(sp){sp.addEventListener("click",endSplash);document.addEventListener("keydown
 feed();if(!sb)setup();
 })();
 </script>
+<script src="accounts.js" defer></script>
 </body>
 </html>
