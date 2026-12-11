@@ -1,0 +1,29 @@
+header{flex-wrap:wrap;gap:10px}
+nav{flex-wrap:wrap;row-gap:8px}
+.ac-screen{position:fixed;inset:0;z-index:9000;background:var(--bg);overflow:auto;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.ac-screen[hidden]{display:none}
+.ac-card{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px;display:grid;gap:12px}
+.ac-brand{font:800 1.2rem "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em}
+.ac-card h2{font-size:1.7rem}
+.ac-sub,.ac-card p{margin:0;color:var(--muted)}
+.ac-social{width:100%;padding:13px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.ac-f{background:#1877f2;border-color:#1877f2;color:#fff}
+.ac-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.9rem}
+.ac-or::before,.ac-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.ac-card label{font-weight:600;display:grid;gap:6px}
+.ac-card input{font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.ac-card button{width:100%}
+.ac-msg{min-height:1.3em;font-weight:600;color:var(--red)}
+.ac-terms{font-size:.85rem}
+.ac-terms a{color:var(--ink)}
+.ac-lock{overflow:hidden}
+.ac-btn{padding:6px 12px;font-size:.9rem;margin-left:12px;display:inline-flex;align-items:center;gap:8px;border-radius:99px}
+.ac-me{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.ac-av{width:24px;height:24px;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center}
+.ac-ini{background:var(--accent);color:var(--onaccent);font-weight:700;font-size:.8rem}
+#pf-ava .ac-av{width:72px;height:72px;font-size:1.6rem}
+.ac-ph{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ac-ph .btns{flex:1}
+.ac-hr{border:0;border-top:1px solid var(--line);margin:6px 0;width:100%}
+.ac-danger{color:var(--red);border-color:var(--red)}
+#ac-toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--accent);color:var(--onaccent);padding:10px 16px;border-radius:10px;z-index:10000;font-weight:600;max-width:calc(100% - 32px)}
