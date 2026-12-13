@@ -27,3 +27,4 @@ nav{flex-wrap:wrap;row-gap:8px}
 .ac-hr{border:0;border-top:1px solid var(--line);margin:6px 0;width:100%}
 .ac-danger{color:var(--red);border-color:var(--red)}
 #ac-toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--accent);color:var(--onaccent);padding:10px 16px;border-radius:10px;z-index:10000;font-weight:600;max-width:calc(100% - 32px)}
+.ac-or,#ac-p1{display:none}
