@@ -42,7 +42,7 @@ function each(sel,fn){Array.prototype.forEach.call(document.querySelectorAll(sel
 function nf(n){try{return new Intl.NumberFormat(lang()).format(n)}catch(e){return String(n)}}
 function fmtDate(d){try{return new Date(d).toLocaleDateString(lang(),{year:"numeric",month:"short",day:"numeric"})}catch(e){return ""}}
 
-var PAGE=8,user=null,mine=null,sort="new",page=0,rows=[],more=false,stats=null,delTimer=0,pick=0;
+var reqId=0,PAGE=8,user=null,mine=null,sort="new",page=0,rows=[],more=false,stats=null,delTimer=0,pick=0;
 
 /* ---------- small builders ---------- */
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
@@ -142,14 +142,15 @@ function loadMine(){
 if(!user){mine=null;return Promise.resolve()}
 return sb.from("reviews").select("*").eq("id",user.id).maybeSingle().then(function(r){mine=(r&&r.data)||null},function(){mine=null})}
 function loadList(reset){
-if(reset){page=0;rows=[]}
+var my=++reqId,base=reset?[]:rows;
+if(reset){page=0}
 var q=sb.from("reviews").select("*",{count:"exact"}).eq("status","visible");
 if(user)q=q.neq("id",user.id);
 if(sort==="high")q=q.order("rating",{ascending:false}).order("created_at",{ascending:false});
 else if(sort==="low")q=q.order("rating",{ascending:true}).order("created_at",{ascending:false});
 else q=q.order("created_at",{ascending:false});
 return q.range(page*PAGE,page*PAGE+PAGE-1).then(function(r){
-if(r.error)return;rows=rows.concat(r.data||[]);more=rows.length<(r.count||0);renderList()},function(){})}
+if(my!==reqId||r.error)return;rows=base.concat(r.data||[]);more=rows.length<(r.count||0);renderList()},function(){})}
 function loadReports(){
 var e=$("st-reports");if(!e)return;
 sb.from("reports").select("id",{count:"exact",head:true}).eq("status","approved").then(function(r){e.textContent=nf(r&&r.count||0)},function(){})}
