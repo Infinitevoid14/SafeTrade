@@ -7,6 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="accounts.css">
+<link rel="stylesheet" href="reviews.css">
 <style>
 :root{--bg:#eef2f4;--surface:#fff;--ink:#14213d;--muted:#55627a;--line:#cfd8df;--red:#c8202f;--red-bg:#fbe6e8;--green:#17724f;--green-bg:#e2f3ec;--amber:#8a5a00;--amber-bg:#fdf0d5;--accent:#14213d;--onaccent:#fff;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -153,6 +154,19 @@ nav{display:flex;align-items:center}
 </div>
 </section>
 
+<section id="reviews">
+<h2 data-r="rv.h">Ratings and reviews</h2>
+<p class="sub" data-r="rv.sub">See what people say about SafeTrade and share your own experience.</p>
+<div class="rv-top">
+<div class="rv-score"><div class="rv-num" id="rv-avg">–</div><div id="rv-stars"></div><div class="meta" id="rv-count"></div></div>
+<div class="rv-bars" id="rv-bars" aria-hidden="true"></div>
+<div class="rv-rate"><div class="rv-rate-h" data-r="rv.rate">Rate SafeTrade</div><div class="rv-pickstars" id="rv-pick" role="group"></div><button type="button" id="rv-write" data-r="rv.write">Write a review</button><p id="rv-login" data-r="rv.login">Log in to leave a review.</p></div>
+</div>
+<div class="rv-sortrow"><label for="rv-sort" data-r="rv.sort">Sort by</label><select id="rv-sort"><option value="new" data-r="rv.s.new">Newest</option><option value="high" data-r="rv.s.high">Highest rating</option><option value="low" data-r="rv.s.low">Lowest rating</option></select></div>
+<div id="rv-list"></div>
+<button type="button" class="ghost" id="rv-more" data-r="rv.more" hidden>Show more reviews</button>
+</section> 
+
 <footer data-i18n-html="foot"><a href="terms.html">Terms</a> and <a href="privacy.html">Privacy</a>. SafeTrade shows community reports that moderators have reviewed, not verified findings. A report is one person’s account. If you’ve lost money, also tell your bank and local police.</footer>
 </div>
 
@@ -256,5 +270,6 @@ feed();if(!sb)setup();
 })();
 </script>
 <script src="accounts.js" defer></script>
+<script src="reviews.js" defer></script>
 </body>
 </html>
