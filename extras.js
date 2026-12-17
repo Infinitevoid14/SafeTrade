@@ -51,7 +51,8 @@ var G={"en":{"g.h":"Common scams","g.sub":"Know the pattern and you can spot it 
 for(var gl in G)for(var gk in G[gl])A[gl][gk]=G[gl][gk];
 function lang(){var l=document.documentElement.lang;return A[l]?l:"en"}
 function t(k,v){var d=A[lang()],s=(d&&d[k])||A.en[k]||k;if(v)for(var x in v)s=s.split("{"+x+"}").join(v[x]);return s}
-function $(i){return document.getElementById(i)}
+var NIL=document.createElement("div");
+function $(i){return document.getElementById(i)||NIL}
 function each(sel,fn){Array.prototype.forEach.call(document.querySelectorAll(sel),fn)}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 var KK={"Phone number":"ty.phone","Bank or mobile money account":"ty.bank","Website or social page":"ty.web","Business or seller name":"ty.biz","Fake seller":"k.fake","Investment or crypto":"k.invest","Fake job offer":"k.job","Advance-fee or \u201cprize\u201d":"k.advance","Impersonation":"k.imp","Other":"k.other"};
